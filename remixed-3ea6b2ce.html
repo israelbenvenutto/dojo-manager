@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Dojo Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0f;--surface:#111118;--surface2:#1a1a24;--surface3:#222232;
+  --border:#2a2a3a;--accent:#e8c04a;--red:#e85555;--green:#4ae8a0;
+  --blue:#4a9ce8;--purple:#a04ae8;--text:#f0eee8;--muted:#6a6880;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text)}
+.hidden{display:none!important}
+
+/* LOGIN */
+#loginScreen{display:flex;align-items:center;justify-content:center;height:100vh;padding:20px;background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(232,192,74,.08) 0%,transparent 70%)}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:32px 24px;width:100%;max-width:380px}
+.login-logo-area{text-align:center;margin-bottom:28px}
+.logo-img{width:80px;height:80px;border-radius:18px;object-fit:cover;display:none}
+.logo-placeholder{width:80px;height:80px;border-radius:18px;background:var(--surface2);border:2px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto}
+.login-academy-name{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:2px;color:var(--accent);margin-top:10px}
+.login-academy-sub{color:var(--muted);font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:13px 14px;color:var(--text);font-family:inherit;font-size:15px;outline:none;transition:.2s;-webkit-appearance:none;resize:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+.btn{width:100%;background:var(--accent);color:#0a0a0f;border:none;border-radius:10px;padding:14px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:.2s}
+.btn:active{opacity:.85}
+.btn.secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn.danger{background:var(--red);color:#fff}
+.btn.green{background:var(--green);color:#0a0a0f}
+.login-error{color:var(--red);font-size:13px;text-align:center;margin-top:10px;display:none}
+.login-settings-link{text-align:center;margin-top:16px}
+.login-settings-link button{background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;font-family:inherit;text-decoration:underline;padding:4px}
+
+/* APP */
+#app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;z-index:50}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.topbar-logo{width:32px;height:32px;border-radius:8px;background:var(--surface2);border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:16px;overflow:hidden;flex-shrink:0}
+.topbar-logo img{width:100%;height:100%;object-fit:cover;display:none}
+.topbar-title{font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:1px;color:var(--accent)}
+.topbar-right{display:flex;align-items:center;gap:6px}
+.topbar-user-badge{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:12px;color:var(--muted)}
+.topbar-logout{background:none;border:none;font-size:17px;cursor:pointer;opacity:.55;padding:4px}
+
+.content{flex:1;overflow-y:auto;padding:14px;padding-bottom:82px}
+.page{display:none}
+.page.active{display:block}
+.page-title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:1px;margin-bottom:14px}
+.page-title span{color:var(--accent)}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9px 2px 7px;cursor:pointer;color:var(--muted);font-size:9px;font-weight:500;gap:3px;position:relative}
+.bnav-item .bicon{font-size:19px;line-height:1}
+.bnav-item.active{color:var(--accent)}
+.bnav-item.active::after{content:'';position:absolute;top:0;left:15%;right:15%;height:2px;background:var(--accent);border-radius:0 0 2px 2px}
+.bnav-badge{position:absolute;top:5px;right:calc(50% - 20px);background:var(--red);color:#fff;border-radius:10px;padding:1px 5px;font-size:9px;font-weight:700}
+
+/* CARDS */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:14px}
+.card-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:3px}
+.card-value{font-family:'Bebas Neue',sans-serif;font-size:32px;line-height:1}
+.card-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.card.accent{border-color:rgba(232,192,74,.25);background:rgba(232,192,74,.05)}
+.card.accent .card-value{color:var(--accent)}
+.card.danger .card-value{color:var(--red)}
+.card.success .card-value{color:var(--green)}
+
+/* SECTION */
+.section{background:var(--surface);border:1px solid var(--border);border-radius:13px;overflow:hidden;margin-bottom:12px}
+.section-header{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.sec-title{font-size:13px;font-weight:600}
+.section-body{padding:12px}
+
+/* STUDENTS */
+.student-item{display:flex;align-items:center;gap:11px;padding:11px 13px;cursor:pointer}
+.student-item:active{background:var(--surface2)}
+.student-item+.student-item{border-top:1px solid rgba(42,42,58,.5)}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--surface3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--accent);flex-shrink:0}
+.s-info{flex:1;min-width:0}
+.s-name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-meta{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px;margin-top:2px;flex-wrap:wrap}
+.faixa-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.s-right{text-align:right;flex-shrink:0}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600;white-space:nowrap}
+.badge-green{background:rgba(74,232,160,.15);color:var(--green)}
+.badge-red{background:rgba(232,85,85,.15);color:var(--red)}
+.badge-yellow{background:rgba(232,192,74,.15);color:var(--accent)}
+.badge-blue{background:rgba(74,156,232,.15);color:var(--blue)}
+.badge-purple{background:rgba(160,74,232,.15);color:var(--purple)}
+
+/* ATTENDANCE */
+.turma-select-area{margin-bottom:12px}
+.turma-btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:13px;font-weight:500;cursor:pointer;color:var(--muted);font-family:inherit;width:100%;justify-content:space-between;margin-bottom:8px}
+.turma-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(232,192,74,.08)}
+.att-date-nav{display:flex;align-items:center;gap:8px;margin-bottom:12px;background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:9px 11px}
+.att-date-btn{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:7px 13px;cursor:pointer;color:var(--muted);font-size:16px;font-family:inherit;flex-shrink:0}
+.att-date-btn:active{background:var(--surface3)}
+.att-date-display{flex:1;text-align:center;font-family:'DM Mono',monospace;font-size:12px;color:var(--text);font-weight:500}
+.att-item{display:flex;align-items:center;gap:10px;padding:11px 13px;cursor:pointer;user-select:none}
+.att-item+.att-item{border-top:1px solid rgba(42,42,58,.4)}
+.att-item:active{background:var(--surface2)}
+.att-item.present{background:rgba(74,232,160,.04)}
+.att-check{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;transition:.15s}
+.att-item.present .att-check{background:var(--green);border-color:var(--green);color:#0a0a0f}
+.att-name{font-size:14px;font-weight:500;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.att-item:not(.present) .att-name{color:var(--muted)}
+.att-stats{text-align:right;flex-shrink:0}
+.att-pct{font-family:'DM Mono',monospace;font-size:12px;font-weight:600;color:var(--accent)}
+.att-count{font-size:10px;color:var(--muted);margin-top:1px}
+.att-summary{display:flex;align-items:center;justify-content:space-between;padding:9px 13px;background:var(--surface2);border-top:1px solid var(--border)}
+.bar-mini{background:var(--surface3);border-radius:4px;height:5px;width:70px;overflow:hidden}
+.bar-fill{height:100%;background:var(--accent);border-radius:4px}
+
+/* CHART */
+.chart-row{margin:5px 0}
+.chart-row-label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:3px}
+.chart-track{background:var(--surface3);border-radius:3px;height:6px;overflow:hidden}
+.chart-fill{height:100%;background:var(--accent);border-radius:3px}
+
+/* EVENTS */
+.event-card{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:14px;margin-bottom:10px;position:relative;overflow:hidden}
+.event-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
+.event-card.exam::before{background:var(--accent)}
+.event-card.holiday::before{background:var(--red)}
+.event-card.tournament::before{background:var(--purple)}
+.event-card.training::before{background:var(--green)}
+.event-card.general::before{background:var(--blue)}
+.event-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px}
+.event-title{font-size:14px;font-weight:700}
+.event-date{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-top:2px}
+.event-desc{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px}
+.event-btns{display:flex;gap:7px;flex-wrap:wrap}
+.event-badge{display:inline-flex;padding:2px 9px;border-radius:20px;font-size:10px;font-weight:600}
+.event-badge.exam{background:rgba(232,192,74,.15);color:var(--accent)}
+.event-badge.holiday{background:rgba(232,85,85,.15);color:var(--red)}
+.event-badge.tournament{background:rgba(160,74,232,.15);color:var(--purple)}
+.event-badge.training{background:rgba(74,232,160,.15);color:var(--green)}
+.event-badge.general{background:rgba(74,156,232,.15);color:var(--blue)}
+.btn-del{background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:2px;line-height:1}
+
+/* CRM */
+.alert-card{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:13px;margin-bottom:10px}
+.alert-top{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.alert-icon{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.alert-icon.birthday{background:rgba(232,192,74,.15)}
+.alert-icon.payment{background:rgba(232,85,85,.15)}
+.alert-name{font-size:13px;font-weight:600}
+.alert-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.alert-msg{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:9px;background:var(--surface2);border-radius:9px;padding:9px 11px;border:1px solid var(--border)}
+.alert-btns{display:flex;gap:7px}
+.btn-sm{padding:8px 12px;font-size:12px;font-weight:600;border-radius:8px;border:none;cursor:pointer;font-family:inherit}
+.btn-sm.wa{background:#25D366;color:#fff;flex:1}
+.btn-sm.ghost{background:var(--surface2);border:1px solid var(--border);color:var(--text)}
+.btn-sm:active{opacity:.8}
+
+/* TABS */
+.tabs{display:flex;gap:3px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:3px;margin-bottom:12px}
+.tab{flex:1;text-align:center;padding:7px 4px;border-radius:6px;font-size:11px;font-weight:500;cursor:pointer;color:var(--muted)}
+.tab.active{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:500;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:18px 18px 0 0;padding:22px 18px;width:100%;max-height:92vh;overflow-y:auto}
+.modal-handle{width:36px;height:3px;background:var(--border);border-radius:2px;margin:0 auto 18px}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--accent);margin-bottom:18px;letter-spacing:1px}
+.modal-actions{display:flex;gap:9px;margin-top:18px}
+.modal-actions .btn{flex:1}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-grid .full{grid-column:1/-1}
+
+/* FAB */
+.fab{position:fixed;bottom:74px;right:16px;width:52px;height:52px;background:var(--accent);border-radius:50%;border:none;font-size:26px;cursor:pointer;z-index:90;box-shadow:0 4px 18px rgba(232,192,74,.4);display:none;align-items:center;justify-content:center;color:#0a0a0f;font-weight:700;line-height:1}
+.fab:active{transform:scale(.92)}
+
+/* SETTINGS PAGE */
+.sett-section{margin-bottom:14px}
+.sett-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:8px;padding:0 2px}
+.plan-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid rgba(42,42,58,.4)}
+.plan-item:last-child{border-bottom:none}
+.plan-name{flex:1;font-size:13px;font-weight:500}
+.plan-input{width:90px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:6px 10px;color:var(--text);font-family:'DM Mono',monospace;font-size:13px;outline:none;text-align:right}
+.plan-input:focus{border-color:var(--accent)}
+
+/* Turmas manager */
+.turma-item{display:flex;align-items:center;gap:8px;padding:10px 13px;border-bottom:1px solid rgba(42,42,58,.4)}
+.turma-item:last-child{border-bottom:none}
+.turma-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.turma-info{flex:1;min-width:0}
+.turma-nm{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.turma-meta{font-size:11px;color:var(--muted);margin-top:1px}
+.btn-icon-sm{background:var(--surface2);border:1px solid var(--border);border-radius:7px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;flex-shrink:0}
+.btn-icon-sm:active{background:var(--surface3)}
+
+/* Users */
+.user-item{display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid rgba(42,42,58,.4)}
+.user-item:last-child{border-bottom:none}
+.user-avatar{width:34px;height:34px;border-radius:50%;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--accent);flex-shrink:0}
+.user-info{flex:1}
+.user-name{font-size:13px;font-weight:600}
+.user-role{font-size:11px;color:var(--muted)}
+
+/* TOAST */
+.toast{position:fixed;bottom:78px;left:50%;transform:translateX(-50%);background:var(--surface);border:1px solid var(--accent);border-radius:11px;padding:11px 18px;font-size:13px;z-index:9999;white-space:nowrap;display:none;box-shadow:0 8px 28px rgba(0,0,0,.4)}
+.search-bar{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:10px 13px;color:var(--text);font-family:inherit;font-size:14px;width:100%;outline:none;margin-bottom:10px}
+.search-bar:focus{border-color:var(--accent)}
+.empty{padding:36px;text-align:center;color:var(--muted);font-size:13px}
+.divider{height:1px;background:var(--border);margin:12px 0}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo-area">
+      <img id="loginLogoImg" class="logo-img" style="display:block;margin:0 auto">
+      <div id="loginLogoPlaceholder" class="logo-placeholder">🥋</div>
+      <div class="login-academy-name" id="loginAcademyName">DOJO MANAGER</div>
+      <div class="login-academy-sub" id="loginAcademySub">Sistema de Gestão de Karatê</div>
+    </div>
+    <div class="field"><label>Usuário</label><input type="text" id="loginUser" autocomplete="username" placeholder="Digite seu usuário"></div>
+    <div class="field"><label>Senha</label><input type="password" id="loginPass" autocomplete="current-password" placeholder="••••••••"></div>
+    <button class="btn" onclick="doLogin()">Entrar</button>
+    <div class="login-error" id="loginError">Usuário ou senha incorretos</div>
+    <div class="login-settings-link"><button onclick="openLoginSettings()">⚙️ Configurações do sistema</button></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-logo" id="topbarLogoWrap">
+        <span id="topbarLogoEmoji">🥋</span>
+        <img id="topbarLogoImg" style="display:none;width:100%;height:100%;object-fit:cover">
+      </div>
+      <div class="topbar-title" id="topbarName">DOJO MANAGER</div>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-user-badge" id="topbarUser">—</span>
+      <button class="topbar-logout" onclick="doLogout()">🚪</button>
+    </div>
+  </div>
+
+  <div class="content" id="mainContent">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-title">DASH<span>BOARD</span></div>
+      <div class="cards" id="dashCards"></div>
+      <div class="section" id="dashEvSec" style="display:none">
+        <div class="section-header"><div class="sec-title">📅 Próximos Eventos</div></div>
+        <div id="dashEvList"></div>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="sec-title">📈 Presença do Mês</div></div>
+        <div class="section-body" id="dashChart"></div>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="sec-title">🔔 Alertas</div></div>
+        <div id="dashAlerts"></div>
+      </div>
+    </div>
+
+    <!-- ALUNOS -->
+    <div class="page" id="page-students">
+      <div class="page-title">ALU<span>NOS</span></div>
+      <input class="search-bar" placeholder="🔍 Buscar aluno..." oninput="filterStudents(this.value)">
+      <div class="section">
+        <div id="studentsListEl"></div>
+        <div class="empty hidden" id="studentsEmpty">Nenhum aluno encontrado.</div>
+      </div>
+    </div>
+
+    <!-- PRESENÇA -->
+    <div class="page" id="page-attendance">
+      <div class="page-title">PRE<span>SENÇA</span></div>
+      <!-- Seletor de turma -->
+      <div class="section" style="margin-bottom:12px">
+        <div class="section-header" style="justify-content:space-between">
+          <div class="sec-title">🏫 Turma</div>
+        </div>
+        <div style="padding:10px 12px" id="turmaSelector"></div>
+      </div>
+      <!-- Navegação data -->
+      <div class="att-date-nav">
+        <button class="att-date-btn" onclick="changeAtt(-1)">‹</button>
+        <div class="att-date-display" id="attDateDisplay">—</div>
+        <button class="att-date-btn" onclick="changeAtt(1)">›</button>
+      </div>
+      <div id="attHolidayBanner" style="display:none;background:rgba(232,85,85,.1);border:1px solid rgba(232,85,85,.3);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:12px;color:var(--red)"></div>
+      <div class="section">
+        <div id="attList"></div>
+        <div class="att-summary" id="attSummary"></div>
+      </div>
+      <button class="btn" style="margin-top:10px" onclick="saveAttendance()">💾 Salvar Presença</button>
+    </div>
+
+    <!-- PAGAMENTOS -->
+    <div class="page" id="page-payments">
+      <div class="page-title">PAGA<span>MENTOS</span></div>
+      <div class="cards" id="payCards"></div>
+      <div class="section">
+        <div class="section-header"><div class="sec-title">💰 Controle Mensal</div></div>
+        <div id="payList"></div>
+      </div>
+    </div>
+
+    <!-- EVENTOS -->
+    <div class="page" id="page-events">
+      <div class="page-title">EVEN<span>TOS</span></div>
+      <div class="tabs">
+        <div class="tab active" onclick="evTab('upcoming',this)">Próximos</div>
+        <div class="tab" onclick="evTab('past',this)">Passados</div>
+        <div class="tab" onclick="evTab('all',this)">Todos</div>
+      </div>
+      <div id="eventsList"></div>
+      <div class="empty hidden" id="eventsEmpty">Nenhum evento cadastrado.</div>
+    </div>
+
+    <!-- CRM -->
+    <div class="page" id="page-crm">
+      <div class="page-title">ALERTAS <span>CRM</span></div>
+      <div class="tabs">
+        <div class="tab active" onclick="crmTab('all',this)">Todos</div>
+        <div class="tab" onclick="crmTab('birthday',this)">🎂 Aniversário</div>
+        <div class="tab" onclick="crmTab('payment',this)">💳 Pagamento</div>
+      </div>
+      <div id="crmList"></div>
+    </div>
+
+    <!-- CONFIGURAÇÕES -->
+    <div class="page" id="page-settings">
+      <div class="page-title">CONFI<span>G</span></div>
+
+      <!-- Logo & Academia -->
+      <div class="sett-section">
+        <div class="sett-label">Academia</div>
+        <div class="section" style="padding:14px">
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+            <div style="position:relative;flex-shrink:0" onclick="openLogoUpload()">
+              <div id="settLogoBox" style="width:64px;height:64px;border-radius:14px;background:var(--surface2);border:2px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden;cursor:pointer">
+                <span id="settLogoEmoji">🥋</span>
+                <img id="settLogoImg" style="display:none;width:100%;height:100%;object-fit:cover">
+              </div>
+              <div style="position:absolute;bottom:-4px;right:-4px;background:var(--accent);border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:11px">✏️</div>
+            </div>
+            <div style="flex:1">
+              <div class="field" style="margin-bottom:8px"><label>Nome da Academia</label><input type="text" id="settAcadName" placeholder="Academia Bushido"></div>
+              <div class="field" style="margin-bottom:0"><label>Subtítulo</label><input type="text" id="settAcadSub" placeholder="Sistema de Gestão de Karatê"></div>
+            </div>
+          </div>
+          <button class="btn" onclick="saveAcadSettings()">Salvar</button>
+        </div>
+      </div>
+
+      <!-- Planos / Mensalidades -->
+      <div class="sett-section">
+        <div class="sett-label">Planos & Mensalidades</div>
+        <div class="section">
+          <div id="plansList"></div>
+          <div style="padding:10px 12px;border-top:1px solid var(--border)">
+            <button class="btn secondary" style="font-size:13px;padding:9px" onclick="openPlanModal()">+ Novo Plano</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Turmas -->
+      <div class="sett-section">
+        <div class="sett-label">Turmas & Horários</div>
+        <div class="section">
+          <div id="turmasList"></div>
+          <div style="padding:10px 12px;border-top:1px solid var(--border)">
+            <button class="btn secondary" style="font-size:13px;padding:9px" onclick="openTurmaModal()">+ Nova Turma</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Usuários -->
+      <div class="sett-section">
+        <div class="sett-label">Usuários do Sistema</div>
+        <div class="section">
+          <div id="usersList"></div>
+          <div style="padding:10px 12px;border-top:1px solid var(--border)">
+            <button class="btn secondary" style="font-size:13px;padding:9px" onclick="openUserModal()">+ Novo Usuário</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dia de vencimento -->
+      <div class="sett-section">
+        <div class="sett-label">Financeiro</div>
+        <div class="section" style="padding:14px">
+          <div class="field"><label>Dia de Vencimento</label><input type="number" id="settDueDay" min="1" max="28" placeholder="10"></div>
+          <button class="btn" onclick="saveFinSettings()">Salvar</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="bnav-item active" onclick="navTo('dashboard',this)"><div class="bicon">📊</div><span>Início</span></div>
+    <div class="bnav-item" onclick="navTo('students',this)"><div class="bicon">🥋</div><span>Alunos</span></div>
+    <div class="bnav-item" onclick="navTo('attendance',this)"><div class="bicon">✅</div><span>Presença</span></div>
+    <div class="bnav-item" onclick="navTo('payments',this)"><div class="bicon">💰</div><span>Pgtos</span></div>
+    <div class="bnav-item" onclick="navTo('events',this)"><div class="bicon">📅</div><span>Eventos</span><div class="bnav-badge hidden" id="eventsBadge">0</div></div>
+    <div class="bnav-item" onclick="navTo('crm',this)"><div class="bicon">🔔</div><span>CRM</span><div class="bnav-badge hidden" id="crmBadge">0</div></div>
+    <div class="bnav-item" onclick="navTo('settings',this)"><div class="bicon">⚙️</div><span>Config</span></div>
+  </nav>
+</div>
+
+<button class="fab" id="fab" onclick="fabAction()">＋</button>
+
+<!-- MODAL: LOGIN SETTINGS (público) -->
+<div class="modal-overlay" id="loginSettingsModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">CONFIGURAÇÕES</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:14px">Acesso administrativo necessário</div>
+    <div class="field"><label>Usuário Admin</label><input type="text" id="lsUser" placeholder="admin"></div>
+    <div class="field"><label>Senha Admin</label><input type="password" id="lsPass"></div>
+    <div id="lsError" style="color:var(--red);font-size:12px;display:none;margin-bottom:10px">Credenciais inválidas</div>
+    <div class="modal-actions">
+      <button class="btn secondary" onclick="closeModal('loginSettingsModal')">Cancelar</button>
+      <button class="btn" onclick="authLoginSettings()">Acessar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: LOGIN SETTINGS FORM (após auth) -->
+<div class="modal-overlay" id="loginSettingsFormModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">CONFIG. SISTEMA</div>
+    <div class="sett-section">
+      <div class="sett-label">Logo da Tela de Login</div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <div onclick="openLogoUpload()" style="width:56px;height:56px;border-radius:12px;background:var(--surface2);border:2px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;cursor:pointer;flex-shrink:0" id="lsLogoPreview">
+          <span id="lsLogoEmoji">🥋</span>
+          <img id="lsLogoImg" style="display:none;width:100%;height:100%;object-fit:cover">
+        </div>
+        <div><div style="font-size:13px;font-weight:500">Toque para trocar</div><div style="font-size:11px;color:var(--muted)">PNG, JPG — 200×200px</div></div>
+      </div>
+    </div>
+    <div class="field"><label>Nome da Academia</label><input type="text" id="lsAcadName" placeholder="Academia Bushido"></div>
+    <div class="field"><label>Subtítulo</label><input type="text" id="lsAcadSub" placeholder="Sistema de Gestão de Karatê"></div>
+    <div class="divider"></div>
+    <div class="modal-actions">
+      <button class="btn secondary" onclick="closeModal('loginSettingsFormModal')">Fechar</button>
+      <button class="btn" onclick="saveLoginSettings()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ALUNO -->
+<div class="modal-overlay" id="studentModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="studentModalTitle">NOVO ALUNO</div>
+    <div class="form-grid">
+      <div class="field full"><label>Nome Completo *</label><input type="text" id="sName"></div>
+      <div class="field"><label>Telefone (WhatsApp)</label><input type="tel" id="sPhone" placeholder="(99) 99999-9999"></div>
+      <div class="field"><label>Nascimento</label><input type="date" id="sBirthday"></div>
+      <div class="field full"><label>Endereço</label><input type="text" id="sAddress"></div>
+      <div class="field"><label>Inscrição</label><input type="date" id="sEnrollment"></div>
+      <div class="field"><label>Último Exame</label><input type="date" id="sLastExam"></div>
+      <div class="field"><label>Faixa</label>
+        <select id="sBelt">
+          <option value="branca">🤍 Branca</option><option value="amarela">💛 Amarela</option>
+          <option value="laranja">🧡 Laranja</option><option value="verde">💚 Verde</option>
+          <option value="roxa">💜 Roxa</option><option value="marrom">🤎 Marrom</option>
+          <option value="preta">🖤 Preta</option>
+        </select>
+      </div>
+      <div class="field"><label>Plano</label><select id="sPlan"></select></div>
+      <div class="field"><label>Turma</label><select id="sTurma"></select></div>
+      <div class="field"><label>Pagamento</label>
+        <select id="sPayment">
+          <option value="em_dia">Em dia</option>
+          <option value="pendente">Pendente</option>
+          <option value="inadimplente">Inadimplente</option>
+        </select>
+      </div>
+      <div class="field full"><label>Observações</label><input type="text" id="sNotes"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn secondary" onclick="closeModal('studentModal')">Cancelar</button>
+      <button class="btn" onclick="saveStudent()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: DETALHE ALUNO -->
+<div class="modal-overlay" id="studentDetailModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div id="studentDetailContent"></div>
+    <div class="modal-actions" id="studentDetailActions"></div>
+  </div>
+</div>
+
+<!-- MODAL: PLANO -->
+<div class="modal-overlay" id="planModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="planModalTitle">NOVO PLANO</div>
+    <div class="field"><label>Nome do Plano *</label><input type="text" id="planName" placeholder="Ex: Adulto, Criança, Família..."></div>
+    <div class="field"><label>Valor Mensal (R$)</label><input type="number" id="planValue" placeholder="150" min="0" step="0.01"></div>
+    <div class="field"><label>Descrição (opcional)</label><input type="text" id="planDesc" placeholder="Ex: 2x por semana"></div>
+    <div class="modal-actions">
+      <button class="btn secondary" onclick="closeModal('planModal')">Cancelar</button>
+      <button class="btn" onclick="savePlan()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: TURMA -->
+<div class="modal-overlay" id="turmaModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="turmaModalTitle">NOVA TURMA</div>
+    <div class="field"><label>Nome da Turma *</label><input type="text" id="turmaNome" placeholder="Ex: Mista Noturno"></div>
+    <div class="field"><label>Horário</label><input type="time" id="turmaHorario" placeholder="20:30"></div>
+    <div class="field"><label>Cor</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px" id="turmaColorPicker"></div>
+    </div>
+    <div class="field">
+      <label>Dias da Semana</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px" id="turmaDaysPicker"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn secondary" onclick="closeModal('turmaModal')">Cancelar</button>
+      <button class="btn" onclick="saveTurma()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: USUÁRIO -->
+<div class="modal-overlay" id="userModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="userModalTitle">NOVO USUÁRIO</div>
+    <div class="field"><label>Nome *</label><input type="text" id="uName" placeholder="Ex: Sensei João"></div>
+    <div class="field"><label>Usuário (login) *</label><input type="text" id="uLogin" placeholder="joao" autocomplete="off"></div>
+    <div class="field"><label>Senha *</label><input type="password" id="uPass" autocomplete="new-password"></div>
+    <div class="field"><label>Perfil</label>
+      <select id="uRole">
+        <option value="admin">Admin (acesso total)</option>
+        <option value="teacher">Professor (sem config)</option>
+        <option value="viewer">Visualizador (somente leitura)</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn secondary" onclick="closeModal('userModal')">Cancelar</button>
+      <button class="btn" onclick="saveUser()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: EVENTO -->
+<div class="modal-overlay" id="eventModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="eventModalTitle">NOVO EVENTO</div>
+    <div class="field"><label>Tipo</label>
+      <select id="evType">
+        <option value="exam">🥋 Exame de Faixa</option>
+        <option value="holiday">🚫 Feriado / Sem Aula</option>
+        <option value="tournament">🏆 Torneio / Competição</option>
+        <option value="training">💪 Treino Especial</option>
+        <option value="general">📢 Aviso Geral</option>
+      </select>
+    </div>
+    <div class="field"><label>Título *</label><input type="text" id="evTitle" placeholder="Ex: Exame de Faixa — Turma Iniciante"></div>
+    <div class="form-grid">
+      <div class="field"><label>Data *</label><input type="date" id="evDate"></div>
+      <div class="field"><label>Horário</label><input type="time" id="evTime"></div>
+    </div>
+    <div class="field"><label>Descrição / Mensagem</label><textarea id="evDesc" rows="3" placeholder="Detalhes..."></textarea></div>
+    <div class="field"><label>Enviar para</label>
+      <select id="evTarget">
+        <option value="all">Todos os alunos</option>
+        <option value="active">Apenas em dia</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn secondary" onclick="closeModal('eventModal')">Cancelar</button>
+      <button class="btn" onclick="saveEvent()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="logoInput" accept="image/*" style="display:none" onchange="handleLogoUpload(this)">
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const DAY_NAMES=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const MON_NAMES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const FAIXA_COLOR={branca:'#e0ddd5',amarela:'#f0c040',laranja:'#f08030',verde:'#40c070',roxa:'#8050c0',marrom:'#8b5530',preta:'#2a2a2a'};
+const EV_ICON={exam:'🥋',holiday:'🚫',tournament:'🏆',training:'💪',general:'📢'};
+const EV_LABEL={exam:'Exame de Faixa',holiday:'Feriado/Sem Aula',tournament:'Torneio',training:'Treino Especial',general:'Aviso Geral'};
+const TURMA_COLORS=['#e8c04a','#4ae8a0','#4a9ce8','#e85555','#a04ae8','#f0a030','#4ae8e8'];
+
+let S={
+  users:[{id:1,name:'Sensei',login:'sensei',pass:'karate123',role:'admin'}],
+  students:[],attendance:{},events:[],
+  plans:[
+    {id:1,name:'Adulto',value:150,desc:'2x por semana'},
+    {id:2,name:'Criança',value:100,desc:'2x por semana'},
+    {id:3,name:'Família',value:220,desc:'até 3 membros'},
+    {id:4,name:'1x por semana',value:90,desc:'Adulto — 1 dia'},
+  ],
+  turmas:[
+    {id:1,name:'Mista Noturno',horario:'20:30',days:[2,5],color:'#e8c04a'},
+    {id:2,name:'Infantil Manhã',horario:'09:00',days:[1,3,5],color:'#4ae8a0'},
+    {id:3,name:'Feminino Tarde',horario:'16:00',days:[5],color:'#a04ae8'},
+  ],
+  acad:{name:'DOJO MANAGER',sub:'Sistema de Gestão de Karatê'},
+  logoData:null,
+  settings:{dueDay:10},
+  editingId:null,
+  attIdx:0,
+  attTurmaId:null,
+  crmTab:'all',
+  evTab:'upcoming',
+  currentPage:'dashboard',
+  currentUserLogin:null
+};
+
+// ===== PERSIST =====
+function save(){try{localStorage.setItem('dojoV3',JSON.stringify(S));}catch(e){}}
+function load(){try{const d=localStorage.getItem('dojoV3');if(d){const p=JSON.parse(d);S={...S,...p};}}catch(e){}}
+
+// ===== UTILS =====
+function initials(n){return n.trim().split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase();}
+function fmt(d){return d.toISOString().split('T')[0];}
+function fmtBR(s){if(!s)return'—';const p=s.split('-');return`${p[2]}/${p[1]}/${p[0]}`;}
+function payBadge(p){
+  if(p==='em_dia')return'<span class="badge badge-green">✓ Em dia</span>';
+  if(p==='pendente')return'<span class="badge badge-yellow">⚠ Pendente</span>';
+  return'<span class="badge badge-red">✗ Inadimp.</span>';
+}
+function countAtt(sid,tid){
+  let c=0;
+  Object.entries(S.attendance).forEach(([k,v])=>{
+    if(!tid||k.startsWith('t'+tid+'_'))if(v[sid])c++;
+  });
+  return c;
+}
+function totalDays(tid){
+  return Object.keys(S.attendance).filter(k=>!tid||k.startsWith('t'+tid+'_')).length;
+}
+function attKey(turmaId,dateStr){return`t${turmaId}_${dateStr}`;}
+function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2200);}
+function nextId(arr){return arr&&arr.length?Math.max(...arr.map(x=>x.id))+1:1;}
+function getPlan(id){return S.plans.find(p=>p.id===id)||{name:'—',value:0};}
+function getTurma(id){return S.turmas.find(t=>t.id===id)||{name:'—',color:'#888',days:[]};}
+function currentUser(){return S.users.find(u=>u.login===S.currentUserLogin);}
+function isAdmin(){const u=currentUser();return u&&u.role==='admin';}
+
+// ===== MODAL =====
+function closeModal(id){$(id).classList.remove('open');}
+function openModal(id){$(id).classList.add('open');}
+document.addEventListener('click',e=>{
+  if(e.target.classList.contains('modal-overlay'))e.target.classList.remove('open');
+});
+
+// ===== LOGO =====
+function openLogoUpload(){$('logoInput').click();}
+function handleLogoUpload(inp){
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{S.logoData=e.target.result;save();applyLogo();toast('✅ Logo atualizada!');};
+  r.readAsDataURL(f);inp.value='';
+}
+function applyLogo(){
+  // login
+  if(S.logoData){
+    $('loginLogoImg').src=S.logoData;$('loginLogoImg').style.display='block';
+    $('loginLogoPlaceholder').style.display='none';
+  } else {
+    $('loginLogoImg').style.display='none';$('loginLogoPlaceholder').style.display='flex';
+  }
+  // topbar
+  if(S.logoData){$('topbarLogoImg').src=S.logoData;$('topbarLogoImg').style.display='block';$('topbarLogoEmoji').style.display='none';}
+  else{$('topbarLogoImg').style.display='none';$('topbarLogoEmoji').style.display='block';}
+  // settings
+  if(S.logoData){$('settLogoImg').src=S.logoData;$('settLogoImg').style.display='block';$('settLogoEmoji').style.display='none';
+    $('lsLogoImg').src=S.logoData;$('lsLogoImg').style.display='block';$('lsLogoEmoji').style.display='none';}
+  else{$('settLogoImg').style.display='none';$('settLogoEmoji').style.display='block';
+    $('lsLogoImg').style.display='none';$('lsLogoEmoji').style.display='block';}
+  // acad name
+  $('loginAcademyName').textContent=S.acad.name||'DOJO MANAGER';
+  $('loginAcademySub').textContent=S.acad.sub||'Sistema de Gestão de Karatê';
+  $('topbarName').textContent=S.acad.name||'DOJO MANAGER';
+}
+
+// ===== LOGIN =====
+function doLogin(){
+  const u=$('loginUser').value.trim(),p=$('loginPass').value;
+  const user=S.users.find(x=>x.login===u&&x.pass===p);
+  if(user){
+    S.currentUserLogin=u;
+    $('loginScreen').classList.add('hidden');
+    $('app').classList.remove('hidden');
+    $('topbarUser').textContent=user.name||u;
+    renderAll();
+  } else {
+    $('loginError').style.display='block';
+    setTimeout(()=>$('loginError').style.display='none',2200);
+  }
+}
+$('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+function doLogout(){
+  S.currentUserLogin=null;
+  $('loginScreen').classList.remove('hidden');
+  $('app').classList.add('hidden');
+  $('loginUser').value='';$('loginPass').value='';
+}
+
+// ===== LOGIN SETTINGS =====
+function openLoginSettings(){
+  $('lsUser').value='';$('lsPass').value='';$('lsError').style.display='none';
+  openModal('loginSettingsModal');
+}
+function authLoginSettings(){
+  const u=$('lsUser').value.trim(),p=$('lsPass').value;
+  const user=S.users.find(x=>x.login===u&&x.pass===p&&x.role==='admin');
+  if(user){
+    closeModal('loginSettingsModal');
+    $('lsAcadName').value=S.acad.name||'';
+    $('lsAcadSub').value=S.acad.sub||'';
+    openModal('loginSettingsFormModal');
+  } else {
+    $('lsError').style.display='block';
+  }
+}
+function saveLoginSettings(){
+  S.acad.name=$('lsAcadName').value||'DOJO MANAGER';
+  S.acad.sub=$('lsAcadSub').value||'Sistema de Gestão de Karatê';
+  save();applyLogo();closeModal('loginSettingsFormModal');toast('✅ Configurações salvas!');
+}
+
+// ===== NAV =====
+function navTo(page,el){
+  S.currentPage=page;
+  document.querySelectorAll('.bnav-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  $('page-'+page).classList.add('active');
+  $('mainContent').scrollTop=0;
+  const fab=$('fab');
+  fab.style.display=(page==='students'||page==='events')?'flex':'none';
+  if(page==='dashboard')renderDashboard();
+  if(page==='students')renderStudents();
+  if(page==='attendance')renderAttPage();
+  if(page==='payments')renderPayments();
+  if(page==='events')renderEvents();
+  if(page==='crm')renderCrm();
+  if(page==='settings')renderSettings();
+}
+function fabAction(){
+  if(S.currentPage==='students')openStudentModal();
+  else if(S.currentPage==='events')openEventModal();
+}
+
+// ===== SAMPLE DATA =====
+function sampleData(){
+  S.students=[
+    {id:1,name:'Carlos Oliveira',phone:'11987654321',birthday:'1990-03-30',address:'Rua das Flores, 123',enrollment:'2022-01-10',lastExam:'2024-06-15',belt:'roxa',payment:'em_dia',planId:1,turmaId:1,notes:''},
+    {id:2,name:'Ana Silva',phone:'11912345678',birthday:`${new Date().getFullYear()}-${String(new Date().getMonth()+1).padStart(2,'0')}-${String(new Date().getDate()).padStart(2,'0')}`,address:'Av. Paulista, 456',enrollment:'2021-03-15',lastExam:'2024-09-10',belt:'marrom',payment:'em_dia',planId:1,turmaId:1,notes:''},
+    {id:3,name:'Pedro Santos',phone:'11944443333',birthday:'1985-07-22',address:'Rua Ipiranga, 789',enrollment:'2023-06-01',lastExam:'2024-03-20',belt:'amarela',payment:'inadimplente',planId:4,turmaId:1,notes:''},
+    {id:4,name:'Juliana Mendes',phone:'11955552222',birthday:'2000-11-05',address:'Rua XV, 321',enrollment:'2022-08-20',lastExam:'2024-07-01',belt:'verde',payment:'pendente',planId:1,turmaId:3,notes:''},
+    {id:5,name:'Rafael Costa',phone:'11966661111',birthday:'1995-05-18',address:'Alameda Santos, 654',enrollment:'2020-02-12',lastExam:'2025-01-10',belt:'preta',payment:'em_dia',planId:1,turmaId:1,notes:'Instrutor assistente'},
+    {id:6,name:'Luana Ferreira',phone:'11977770000',birthday:'2012-03-10',address:'Rua Bela Cintra, 100',enrollment:'2024-02-01',lastExam:'',belt:'branca',payment:'em_dia',planId:2,turmaId:2,notes:''},
+    {id:7,name:'Família Souza',phone:'11988880000',birthday:'',address:'Av. Brasil, 200',enrollment:'2023-05-15',lastExam:'',belt:'amarela',payment:'em_dia',planId:3,turmaId:2,notes:'3 membros'},
+  ];
+  // sample attendance
+  const today=new Date();
+  S.turmas.forEach(turma=>{
+    const dates=getTurmaDates(turma,today.getFullYear(),today.getMonth());
+    const turmaStudents=S.students.filter(s=>s.turmaId===turma.id);
+    dates.slice(-8).forEach(d=>{
+      const key=attKey(turma.id,fmt(d));
+      S.attendance[key]={};
+      turmaStudents.forEach(s=>{S.attendance[key][s.id]=Math.random()>0.25;});
+    });
+  });
+  // sample events
+  const d1=new Date(today);d1.setDate(d1.getDate()+7);
+  const d2=new Date(today);d2.setDate(d2.getDate()+14);
+  S.events=[
+    {id:1,type:'exam',title:'Exame de Faixa — Turma Iniciante',date:fmt(d1),time:'09:00',desc:'Todos com kimono limpo e completo. Chegada 15min antes.',target:'all'},
+    {id:2,type:'holiday',title:'Sexta-feira — Feriado Nacional',date:fmt(d2),time:'',desc:'Não haverá aula. Nos vemos na próxima terça! 🥋',target:'all'},
+  ];
+}
+
+// ===== TURMA DATES =====
+function getTurmaDates(turma,year,month){
+  if(!turma||!turma.days||!turma.days.length)return[];
+  const dates=[];const d=new Date(year,month,1);
+  while(d.getMonth()===month){
+    if(turma.days.includes(d.getDay()))dates.push(new Date(d));
+    d.setDate(d.getDate()+1);
+  }
+  return dates;
+}
+function buildAttDatesForTurma(turma){
+  if(!turma)return[];
+  const today=new Date();const dates=[];
+  for(let i=0;i<3;i++){
+    const d=new Date(today.getFullYear(),today.getMonth()-i,1);
+    getTurmaDates(turma,d.getFullYear(),d.getMonth()).forEach(x=>dates.push(x));
+  }
+  return dates.sort((a,b)=>b-a);
+}
+
+// ===== DASHBOARD =====
+function renderDashboard(){
+  const today=new Date();
+  const total=S.students.length;
+  const emDia=S.students.filter(s=>s.payment==='em_dia').length;
+  const inadimp=S.students.filter(s=>s.payment!=='em_dia').length;
+  // avg attendance across all turmas
+  let tp=0,pres=0;
+  Object.entries(S.attendance).forEach(([k,v])=>{
+    const dateStr=k.split('_')[1];if(!dateStr)return;
+    if(dateStr<=fmt(today)){tp+=total;Object.values(v).forEach(x=>{if(x)pres++;});}
+  });
+  const avgPct=tp>0?Math.round(pres/tp*100):0;
+  const receita=S.students.reduce((acc,s)=>acc+(getPlan(s.planId).value||0),0);
+  $('dashCards').innerHTML=`
+    <div class="card accent"><div class="card-label">Total Alunos</div><div class="card-value">${total}</div></div>
+    <div class="card success"><div class="card-label">Em Dia</div><div class="card-value">${emDia}</div></div>
+    <div class="card danger"><div class="card-label">Pendentes</div><div class="card-value">${inadimp}</div></div>
+    <div class="card accent"><div class="card-label">Presença Média</div><div class="card-value">${avgPct}%</div></div>`;
+  // events
+  const todayStr=fmt(today);
+  const upcoming=S.events.filter(e=>e.date>=todayStr).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
+  if(upcoming.length){
+    $('dashEvSec').style.display='block';
+    $('dashEvList').innerHTML=upcoming.map(ev=>`
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 13px;border-bottom:1px solid rgba(42,42,58,.4)">
+        <div style="font-size:20px">${EV_ICON[ev.type]}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${ev.title}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:1px">${fmtBR(ev.date)}${ev.time?' às '+ev.time:''}</div>
+        </div>
+        <span class="event-badge ${ev.type}">${EV_LABEL[ev.type]}</span>
+      </div>`).join('');
+  } else $('dashEvSec').style.display='none';
+  // chart — last 6 classes of first turma
+  const turma=S.turmas[0];
+  if(turma){
+    const dates=getTurmaDates(today.getFullYear(),today.getMonth(),turma).filter||(()=>[]);
+    const allD=buildAttDatesForTurma(turma).filter(d=>d<=today).slice(0,6);
+    const turmaStudents=S.students.filter(s=>s.turmaId===turma.id);
+    $('dashChart').innerHTML=allD.map(d=>{
+      const k=attKey(turma.id,fmt(d));const rec=S.attendance[k]||{};
+      const p=Object.values(rec).filter(Boolean).length,tot=turmaStudents.length||1;
+      const pct=Math.round(p/tot*100);
+      return`<div class="chart-row"><div class="chart-row-label"><span>${DAY_NAMES[d.getDay()]} ${d.getDate()}</span><span>${p}/${tot} — ${pct}%</span></div><div class="chart-track"><div class="chart-fill" style="width:${pct}%"></div></div></div>`;
+    }).join('')||'<div class="empty" style="padding:20px">Sem dados.</div>';
+  } else $('dashChart').innerHTML='<div class="empty">Configure turmas primeiro.</div>';
+  // alerts
+  const alerts=buildAlerts().slice(0,3);
+  $('dashAlerts').innerHTML=alerts.length?alerts.map(a=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid rgba(42,42,58,.4)">
+      <div style="font-size:18px">${a.icon}</div>
+      <div><div style="font-size:12px;font-weight:600">${a.name}</div><div style="font-size:11px;color:var(--muted)">${a.shortMsg}</div></div>
+    </div>`).join(''):'<div class="empty">Sem alertas 🎉</div>';
+}
+
+// ===== STUDENTS =====
+let studFilter='';
+function renderStudents(){
+  const list=S.students.filter(s=>s.name.toLowerCase().includes(studFilter.toLowerCase()));
+  $('studentsEmpty').classList.toggle('hidden',list.length>0);
+  $('studentsListEl').innerHTML=list.map(s=>{
+    const cnt=countAtt(s.id,s.turmaId);
+    const tot=totalDays(s.turmaId);
+    const pct=tot>0?Math.round(cnt/tot*100):0;
+    const turma=getTurma(s.turmaId);
+    return`<div class="student-item" onclick="openStudentDetail(${s.id})">
+      <div class="avatar">${initials(s.name)}</div>
+      <div class="s-info">
+        <div class="s-name">${s.name}</div>
+        <div class="s-meta">
+          <div class="faixa-dot" style="background:${FAIXA_COLOR[s.belt]||'#444'}${s.belt==='branca'?';border:1px solid #ccc':''}"></div>
+          <span>${s.belt}</span>·${payBadge(s.payment)}
+          <span style="background:${turma.color}22;color:${turma.color};border-radius:6px;padding:1px 6px;font-size:10px">${turma.name}</span>
+        </div>
+      </div>
+      <div class="s-right">
+        <div style="font-family:'DM Mono';font-size:13px;font-weight:600;color:var(--accent)">${pct}%</div>
+        <div style="font-size:10px;color:var(--muted)">${cnt}/${tot} aulas</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function filterStudents(v){studFilter=v;renderStudents();}
+
+// ===== STUDENT DETAIL =====
+function openStudentDetail(id){
+  const s=S.students.find(x=>x.id===id);if(!s)return;
+  const cnt=countAtt(s.id,s.turmaId);
+  const tot=totalDays(s.turmaId);
+  const pct=tot>0?Math.round(cnt/tot*100):0;
+  const plan=getPlan(s.planId);const turma=getTurma(s.turmaId);
+  $('studentDetailContent').innerHTML=`
+    <div style="display:flex;align-items:center;gap:13px;margin-bottom:18px">
+      <div class="avatar" style="width:52px;height:52px;font-size:18px;flex-shrink:0">${initials(s.name)}</div>
+      <div>
+        <div style="font-family:'Bebas Neue';font-size:22px;letter-spacing:1px">${s.name}</div>
+        <div style="display:flex;align-items:center;gap:5px;margin-top:3px;flex-wrap:wrap">
+          <div class="faixa-dot" style="background:${FAIXA_COLOR[s.belt]}${s.belt==='branca'?';border:1px solid #ccc':''}"></div>
+          <span style="font-size:12px;color:var(--muted)">${s.belt}</span>·${payBadge(s.payment)}
+        </div>
+      </div>
+    </div>
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:13px;margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
+        <span style="font-size:12px;color:var(--muted)">Frequência (${turma.name})</span>
+        <span style="font-family:'Bebas Neue';font-size:24px;color:var(--accent)">${pct}%</span>
+      </div>
+      <div style="background:var(--surface3);border-radius:5px;height:8px;overflow:hidden">
+        <div style="height:100%;width:${pct}%;background:${pct>=75?'var(--green)':pct>=50?'var(--accent)':'var(--red)'};border-radius:5px"></div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:5px">${cnt} de ${tot} aulas — Plano: ${plan.name} (R$ ${plan.value.toFixed(2)})</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+      ${detRow('📞','Telefone',s.phone||'—')}${detRow('🎂','Nascimento',fmtBR(s.birthday))}
+      ${detRow('📅','Inscrição',fmtBR(s.enrollment))}${detRow('🥋','Último Exame',fmtBR(s.lastExam))}
+      ${detRow('🏫','Turma',turma.name+' '+turma.horario)}
+      ${detRow('💰','Plano',plan.name+' — R$ '+plan.value.toFixed(2))}
+      ${s.address?`<div style="grid-column:1/-1">${detRow('📍','Endereço',s.address)}</div>`:''}
+      ${s.notes?`<div style="grid-column:1/-1">${detRow('📝','Obs',s.notes)}</div>`:''}
+    </div>`;
+  $('studentDetailActions').innerHTML=`
+    <button class="btn secondary" onclick="closeModal('studentDetailModal');editStudent(${s.id})">✏️ Editar</button>
+    <button class="btn" style="background:#25D366;color:#fff" onclick="openWhatsApp('${s.phone}','')">💬 WhatsApp</button>`;
+  openModal('studentDetailModal');
+}
+function detRow(icon,label,val){return`<div style="background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:9px 11px"><div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:2px">${icon} ${label}</div><div style="font-size:12px;font-weight:500">${val}</div></div>`;}
+
+// ===== STUDENT MODAL =====
+function populateStudentSelects(){
+  $('sPlan').innerHTML=S.plans.map(p=>`<option value="${p.id}">${p.name} — R$${p.value}</option>`).join('');
+  $('sTurma').innerHTML=S.turmas.map(t=>`<option value="${t.id}">${t.name} ${t.horario}</option>`).join('');
+}
+function openStudentModal(){
+  S.editingId=null;$('studentModalTitle').textContent='NOVO ALUNO';
+  populateStudentSelects();
+  ['sName','sPhone','sBirthday','sAddress','sEnrollment','sLastExam','sNotes'].forEach(f=>$(f).value='');
+  $('sBelt').value='branca';$('sPayment').value='em_dia';
+  $('sEnrollment').value=fmt(new Date());
+  openModal('studentModal');
+}
+function editStudent(id){
+  const s=S.students.find(x=>x.id===id);if(!s)return;
+  S.editingId=id;$('studentModalTitle').textContent='EDITAR ALUNO';
+  populateStudentSelects();
+  $('sName').value=s.name;$('sPhone').value=s.phone||'';
+  $('sBirthday').value=s.birthday||'';$('sAddress').value=s.address||'';
+  $('sEnrollment').value=s.enrollment||'';$('sLastExam').value=s.lastExam||'';
+  $('sBelt').value=s.belt;$('sPayment').value=s.payment;
+  $('sPlan').value=s.planId||1;$('sTurma').value=s.turmaId||1;
+  $('sNotes').value=s.notes||'';
+  openModal('studentModal');
+}
+function saveStudent(){
+  const name=$('sName').value.trim();
+  if(!name){toast('⚠️ Nome é obrigatório');return;}
+  const data={
+    id:S.editingId||nextId(S.students),name,
+    phone:$('sPhone').value,birthday:$('sBirthday').value,
+    address:$('sAddress').value,enrollment:$('sEnrollment').value,
+    lastExam:$('sLastExam').value,belt:$('sBelt').value,
+    payment:$('sPayment').value,planId:parseInt($('sPlan').value),
+    turmaId:parseInt($('sTurma').value),notes:$('sNotes').value
+  };
+  if(S.editingId){const idx=S.students.findIndex(s=>s.id===S.editingId);S.students[idx]=data;}
+  else S.students.push(data);
+  save();closeModal('studentModal');renderStudents();renderCrmBadge();toast('✅ Aluno salvo!');
+}
+
+// ===== ATTENDANCE =====
+let attDates=[];
+let attTurma=null;
+
+function renderAttPage(){
+  if(!S.turmas.length){$('turmaSelector').innerHTML='<div style="font-size:13px;color:var(--muted)">Crie turmas nas configurações.</div>';return;}
+  if(!S.attTurmaId)S.attTurmaId=S.turmas[0].id;
+  $('turmaSelector').innerHTML=S.turmas.map(t=>`
+    <button class="turma-btn${S.attTurmaId===t.id?' active':''}" onclick="selectAttTurma(${t.id})">
+      <span style="display:flex;align-items:center;gap:7px">
+        <span style="width:10px;height:10px;border-radius:50%;background:${t.color};flex-shrink:0"></span>
+        <span>${t.name}</span>
+        <span style="font-size:11px;color:var(--muted)">${t.horario} · ${t.days.map(d=>DAY_NAMES[d]).join(', ')}</span>
+      </span>
+      ${S.attTurmaId===t.id?'<span style="color:var(--accent)">✓</span>':''}
+    </button>`).join('');
+  attTurma=S.turmas.find(t=>t.id===S.attTurmaId);
+  attDates=buildAttDatesForTurma(attTurma);
+  if(!attDates.length){$('attList').innerHTML='<div class="empty">Sem aulas para esta turma.</div>';return;}
+  const todayStr=fmt(new Date());
+  let idx=attDates.findIndex(d=>fmt(d)===todayStr);
+  if(idx<0)idx=attDates.findIndex(d=>fmt(d)<todayStr);
+  if(idx<0)idx=0;
+  S.attIdx=idx;
+  renderAttDay();
+}
+function selectAttTurma(id){S.attTurmaId=id;renderAttPage();}
+function changeAtt(delta){S.attIdx=Math.max(0,Math.min(attDates.length-1,S.attIdx+delta));renderAttDay();}
+
+function renderAttDay(){
+  if(!attDates.length||!attTurma)return;
+  const d=attDates[S.attIdx];
+  const key=attKey(attTurma.id,fmt(d));
+  if(!S.attendance[key])S.attendance[key]={};
+  const rec=S.attendance[key];
+  $('attDateDisplay').textContent=`${DAY_NAMES[d.getDay()]}, ${d.getDate()} ${MON_NAMES[d.getMonth()]} ${d.getFullYear()}`;
+  // holiday check
+  const banner=$('attHolidayBanner');
+  const holiday=S.events.find(ev=>ev.type==='holiday'&&ev.date===fmt(d));
+  if(holiday){banner.innerHTML=`🚫 <b>Feriado:</b> ${holiday.title}`;banner.style.display='block';}
+  else banner.style.display='none';
+  const turmaStudents=S.students.filter(s=>s.turmaId===attTurma.id);
+  const present=turmaStudents.filter(s=>rec[s.id]).length;
+  $('attList').innerHTML=!turmaStudents.length?'<div class="empty">Nenhum aluno nesta turma.</div>':
+    turmaStudents.map(s=>{
+      const on=!!rec[s.id];
+      const cnt=countAtt(s.id,attTurma.id);
+      const tot=totalDays(attTurma.id)||1;
+      const pct=Math.round(cnt/tot*100);
+      return`<div class="att-item${on?' present':''}" onclick="toggleAtt('${key}',${s.id})">
+        <div class="att-check">${on?'✓':''}</div>
+        <div class="att-name">${s.name}</div>
+        <div class="att-stats">
+          <div class="att-pct">${pct}%</div>
+          <div class="att-count">${cnt}/${tot} aulas</div>
+        </div>
+      </div>`;
+    }).join('');
+  const tot=turmaStudents.length||1;
+  const pct=Math.round(present/tot*100);
+  $('attSummary').innerHTML=`
+    <div style="font-size:12px;color:var(--muted)">${present}/${tot} presentes</div>
+    <div style="display:flex;align-items:center;gap:7px">
+      <div class="bar-mini"><div class="bar-fill" style="width:${pct}%"></div></div>
+      <span style="font-family:'Bebas Neue';font-size:20px;color:var(--accent)">${pct}%</span>
+    </div>`;
+}
+function toggleAtt(key,sid){
+  if(!S.attendance[key])S.attendance[key]={};
+  S.attendance[key][sid]=!S.attendance[key][sid];
+  renderAttDay();
+}
+function saveAttendance(){save();toast('✅ Presença salva!');}
+
+// ===== PAYMENTS =====
+function renderPayments(){
+  const em=S.students.filter(s=>s.payment==='em_dia').length;
+  const inadimp=S.students.filter(s=>s.payment==='inadimplente').length;
+  const receita=S.students.filter(s=>s.payment==='em_dia').reduce((acc,s)=>acc+(getPlan(s.planId).value||0),0);
+  $('payCards').innerHTML=`
+    <div class="card success"><div class="card-label">Em Dia</div><div class="card-value">${em}</div></div>
+    <div class="card danger"><div class="card-label">Inadimp.</div><div class="card-value">${inadimp}</div></div>
+    <div class="card accent" style="grid-column:1/-1"><div class="card-label">Receita Prevista</div><div class="card-value" style="font-size:26px">R$ ${receita.toLocaleString('pt-BR',{minimumFractionDigits:2})}</div></div>`;
+  $('payList').innerHTML=S.students.map(s=>{
+    const plan=getPlan(s.planId);
+    return`<div style="display:flex;align-items:center;gap:10px;padding:12px 13px;border-bottom:1px solid rgba(42,42,58,.4)">
+      <div class="avatar">${initials(s.name)}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.name}</div>
+        <div style="margin-top:3px;display:flex;gap:5px;align-items:center">${payBadge(s.payment)}<span style="font-size:10px;color:var(--muted)">${plan.name}</span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end">
+        <div style="font-family:'DM Mono';font-size:12px">R$ ${plan.value.toFixed(2)}</div>
+        <div style="display:flex;gap:4px">
+          <button onclick="setPayment(${s.id},'em_dia')" style="background:rgba(74,232,160,.15);border:none;border-radius:5px;padding:4px 8px;font-size:12px;cursor:pointer;color:var(--green)">✓</button>
+          <button onclick="setPayment(${s.id},'pendente')" style="background:rgba(232,192,74,.15);border:none;border-radius:5px;padding:4px 8px;font-size:12px;cursor:pointer;color:var(--accent)">⚠</button>
+          <button onclick="setPayment(${s.id},'inadimplente')" style="background:rgba(232,85,85,.15);border:none;border-radius:5px;padding:4px 8px;font-size:12px;cursor:pointer;color:var(--red)">✗</button>
+          <button onclick="sendPayMsg(${s.id})" style="background:rgba(37,211,102,.15);border:none;border-radius:5px;padding:4px 8px;font-size:12px;cursor:pointer;color:#25D366">💬</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function setPayment(id,status){
+  const s=S.students.find(x=>x.id===id);if(!s)return;
+  s.payment=status;save();renderPayments();renderCrmBadge();toast('✅ Atualizado');
+}
+function sendPayMsg(id){
+  const s=S.students.find(x=>x.id===id);if(!s)return;
+  const msg=`Olá ${s.name.split(' ')[0]}! 😊 A mensalidade de ${MON_NAMES[new Date().getMonth()]} está pendente. Qualquer dúvida estamos à disposição! 🥋`;
+  openWhatsApp(s.phone,msg);
+}
+
+// ===== EVENTS =====
+function openEventModal(id){
+  const editId=id||null;
+  $('eventModal')._editId=editId;
+  $('eventModalTitle').textContent=editId?'EDITAR EVENTO':'NOVO EVENTO';
+  if(editId){
+    const ev=S.events.find(x=>x.id===editId);if(!ev)return;
+    $('evType').value=ev.type;$('evTitle').value=ev.title;
+    $('evDate').value=ev.date;$('evTime').value=ev.time||'';
+    $('evDesc').value=ev.desc||'';$('evTarget').value=ev.target||'all';
+  } else {
+    ['evTitle','evDate','evTime','evDesc'].forEach(f=>$(f).value='');
+    $('evType').value='exam';$('evTarget').value='all';
+  }
+  openModal('eventModal');
+}
+function saveEvent(){
+  const title=$('evTitle').value.trim(),date=$('evDate').value;
+  if(!title||!date){toast('⚠️ Título e data são obrigatórios');return;}
+  const data={id:$('eventModal')._editId||nextId(S.events),type:$('evType').value,title,date,
+    time:$('evTime').value,desc:$('evDesc').value,target:$('evTarget').value};
+  if($('eventModal')._editId){const idx=S.events.findIndex(e=>e.id===$('eventModal')._editId);S.events[idx]=data;}
+  else S.events.push(data);
+  save();closeModal('eventModal');renderEvents();updateEventsBadge();toast('✅ Evento salvo!');
+}
+function deleteEvent(id){
+  if(!confirm('Excluir evento?'))return;
+  S.events=S.events.filter(e=>e.id!==id);
+  save();renderEvents();updateEventsBadge();toast('🗑️ Removido');
+}
+function updateEventsBadge(){
+  const n=S.events.filter(e=>e.date>=fmt(new Date())).length;
+  const el=$('eventsBadge');el.textContent=n;el.classList.toggle('hidden',n===0);
+}
+function renderEvents(){
+  const todayStr=fmt(new Date());
+  let list=[...S.events].sort((a,b)=>a.date.localeCompare(b.date));
+  if(S.evTab==='upcoming')list=list.filter(e=>e.date>=todayStr);
+  else if(S.evTab==='past')list=list.filter(e=>e.date<todayStr);
+  $('eventsEmpty').classList.toggle('hidden',list.length>0);
+  $('eventsList').innerHTML=list.map(ev=>`
+    <div class="event-card ${ev.type}" style="opacity:${ev.date<todayStr?.75:1}">
+      <div class="event-top">
+        <div>
+          <div style="display:flex;align-items:center;gap:6px"><span style="font-size:18px">${EV_ICON[ev.type]}</span><span class="event-title">${ev.title}</span></div>
+          <div class="event-date">📅 ${fmtBR(ev.date)}${ev.time?' às '+ev.time:''}</div>
+        </div>
+        <button class="btn-del" onclick="deleteEvent(${ev.id})">🗑</button>
+      </div>
+      ${ev.desc?`<div class="event-desc">${ev.desc}</div>`:''}
+      <div class="event-btns">
+        <button class="btn-sm wa" onclick="sendEventMsg(${ev.id})">💬 Enviar para Alunos</button>
+        <button class="btn-sm ghost" onclick="openEventModal(${ev.id})">✏️</button>
+        <span class="event-badge ${ev.type}">${EV_LABEL[ev.type]}</span>
+      </div>
+    </div>`).join('');
+}
+function evTab(tab,el){
+  S.evTab=tab;
+  document.querySelectorAll('#page-events .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');renderEvents();
+}
+function sendEventMsg(id){
+  const ev=S.events.find(x=>x.id===id);if(!ev)return;
+  const msg=`${EV_ICON[ev.type]} *${ev.title}*\n📅 ${fmtBR(ev.date)}${ev.time?' às '+ev.time:''}\n\n${ev.desc||''}\n\n🥋 ${S.acad.name}`;
+  const targets=ev.target==='active'?S.students.filter(s=>s.payment==='em_dia'):S.students;
+  if(!targets.length){toast('⚠️ Nenhum aluno');return;}
+  toast(`💬 Abrindo WhatsApp (${targets.length} aluno${targets.length>1?'s':''})`);
+  let i=0;
+  function next(){if(i>=targets.length)return;openWhatsApp(targets[i].phone,msg);i++;if(i<targets.length)setTimeout(next,1600);}
+  next();
+}
+
+// ===== CRM =====
+function buildAlerts(){
+  const alerts=[];const today=new Date();
+  S.students.forEach(s=>{
+    if(s.birthday){
+      const bd=new Date(s.birthday+'T12:00:00');
+      const isToday=bd.getMonth()===today.getMonth()&&bd.getDate()===today.getDate();
+      const upcoming=bd.getMonth()===today.getMonth()&&bd.getDate()>today.getDate();
+      if(isToday){
+        alerts.push({type:'birthday',icon:'🎂',name:s.name,shortMsg:'Aniversário HOJE! 🎉',
+          msg:`🎉 Parabéns pelo seu aniversário, ${s.name.split(' ')[0]}! Toda a equipe te deseja muito sucesso e saúde! 🥋🏆`,
+          phone:s.phone,student:s,priority:1});
+      } else if(upcoming){
+        alerts.push({type:'birthday',icon:'🎂',name:s.name,shortMsg:`Aniversário dia ${bd.getDate()}/${bd.getMonth()+1}`,
+          msg:`🎉 Oi ${s.name.split(' ')[0]}! Seu aniversário está chegando! Toda a equipe deseja muito sucesso! 🥋`,
+          phone:s.phone,student:s,priority:2});
+      }
+    }
+    if(s.payment==='inadimplente'){
+      alerts.push({type:'payment',icon:'💳',name:s.name,shortMsg:'Mensalidade em atraso',
+        msg:`Olá ${s.name.split(' ')[0]}, tudo bem? A mensalidade está em aberto. Podemos combinar? 🥋`,
+        phone:s.phone,student:s,priority:1});
+    } else if(s.payment==='pendente'){
+      alerts.push({type:'payment',icon:'⚠️',name:s.name,shortMsg:'Pagamento pendente',
+        msg:`Olá ${s.name.split(' ')[0]}! A mensalidade de ${MON_NAMES[new Date().getMonth()]} está pendente. Qualquer dúvida nos chame! 🥋`,
+        phone:s.phone,student:s,priority:2});
+    }
+  });
+  return alerts.sort((a,b)=>a.priority-b.priority);
+}
+function renderCrm(){
+  const all=buildAlerts();
+  const tab=S.crmTab;
+  const filtered=tab==='birthday'?all.filter(a=>a.type==='birthday'):tab==='payment'?all.filter(a=>a.type==='payment'):all;
+  $('crmList').innerHTML=filtered.length?filtered.map(a=>`
+    <div class="alert-card">
+      <div class="alert-top"><div class="alert-icon ${a.type}">${a.icon}</div>
+        <div><div class="alert-name">${a.name}</div><div class="alert-sub">${a.shortMsg}</div></div>
+      </div>
+      <div class="alert-msg">${a.msg}</div>
+      <div class="alert-btns">
+        <button class="btn-sm wa" onclick="openWhatsApp('${a.phone}',\`${a.msg.replace(/`/g,"'")}\`)">💬 WhatsApp</button>
+        ${a.type==='payment'?`<button class="btn-sm ghost" onclick="setPayment(${a.student.id},'em_dia');renderCrm()">✅ Pago</button>`:''}
+      </div>
+    </div>`).join(''):'<div class="empty" style="padding:50px">🎉 Nenhum alerta!</div>';
+}
+function renderCrmBadge(){
+  const n=buildAlerts().length;
+  const el=$('crmBadge');el.textContent=n;el.classList.toggle('hidden',n===0);
+}
+function crmTab(tab,el){
+  S.crmTab=tab;
+  document.querySelectorAll('#page-crm .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');renderCrm();
+}
+
+// ===== SETTINGS =====
+function renderSettings(){
+  $('settAcadName').value=S.acad.name||'';
+  $('settAcadSub').value=S.acad.sub||'';
+  $('settDueDay').value=S.settings.dueDay||10;
+  renderPlans();renderTurmas();renderUsers();
+}
+function saveAcadSettings(){
+  S.acad.name=$('settAcadName').value||'DOJO MANAGER';
+  S.acad.sub=$('settAcadSub').value||'';
+  save();applyLogo();toast('✅ Salvo!');
+}
+function saveFinSettings(){
+  S.settings.dueDay=parseInt($('settDueDay').value)||10;
+  save();toast('✅ Salvo!');
+}
+
+// PLANS
+function renderPlans(){
+  $('plansList').innerHTML=S.plans.map(p=>`
+    <div class="plan-item">
+      <div class="plan-name">
+        <div style="font-size:13px;font-weight:600">${p.name}</div>
+        <div style="font-size:11px;color:var(--muted)">${p.desc||''}</div>
+      </div>
+      <div style="font-family:'DM Mono';font-size:13px;color:var(--accent);margin-right:8px">R$ ${p.value.toFixed(2)}</div>
+      <div style="display:flex;gap:4px">
+        <div class="btn-icon-sm" onclick="editPlan(${p.id})">✏️</div>
+        <div class="btn-icon-sm" onclick="deletePlan(${p.id})">🗑</div>
+      </div>
+    </div>`).join('');
+}
+function openPlanModal(id){
+  $('planModal')._editId=id||null;
+  $('planModalTitle').textContent=id?'EDITAR PLANO':'NOVO PLANO';
+  if(id){const p=S.plans.find(x=>x.id===id);if(!p)return;$('planName').value=p.name;$('planValue').value=p.value;$('planDesc').value=p.desc||'';}
+  else{['planName','planValue','planDesc'].forEach(f=>$(f).value='');}
+  openModal('planModal');
+}
+function editPlan(id){openPlanModal(id);}
+function savePlan(){
+  const name=$('planName').value.trim();if(!name){toast('⚠️ Nome obrigatório');return;}
+  const data={id:$('planModal')._editId||nextId(S.plans),name,value:parseFloat($('planValue').value)||0,desc:$('planDesc').value};
+  if($('planModal')._editId){const idx=S.plans.findIndex(p=>p.id===$('planModal')._editId);S.plans[idx]=data;}
+  else S.plans.push(data);
+  save();closeModal('planModal');renderPlans();toast('✅ Plano salvo!');
+}
+function deletePlan(id){
+  if(!confirm('Excluir este plano?'))return;
+  S.plans=S.plans.filter(p=>p.id!==id);
+  save();renderPlans();toast('🗑️ Plano removido');
+}
+
+// TURMAS
+function renderTurmas(){
+  $('turmasList').innerHTML=S.turmas.map(t=>`
+    <div class="turma-item">
+      <div class="turma-dot" style="background:${t.color}"></div>
+      <div class="turma-info">
+        <div class="turma-nm">${t.name}</div>
+        <div class="turma-meta">${t.horario} · ${(t.days||[]).map(d=>DAY_NAMES[d]).join(', ')}</div>
+      </div>
+      <div style="display:flex;gap:4px">
+        <div class="btn-icon-sm" onclick="editTurma(${t.id})">✏️</div>
+        <div class="btn-icon-sm" onclick="deleteTurma(${t.id})">🗑</div>
+      </div>
+    </div>`).join('');
+}
+let turmaSelectedDays=[];
+let turmaSelectedColor=TURMA_COLORS[0];
+function openTurmaModal(id){
+  $('turmaModal')._editId=id||null;
+  $('turmaModalTitle').textContent=id?'EDITAR TURMA':'NOVA TURMA';
+  if(id){
+    const t=S.turmas.find(x=>x.id===id);if(!t)return;
+    $('turmaNome').value=t.name;$('turmaHorario').value=t.horario||'';
+    turmaSelectedDays=[...(t.days||[])];turmaSelectedColor=t.color||TURMA_COLORS[0];
+  } else {
+    $('turmaNome').value='';$('turmaHorario').value='';
+    turmaSelectedDays=[];turmaSelectedColor=TURMA_COLORS[0];
+  }
+  buildColorPicker();buildDaysPicker();
+  openModal('turmaModal');
+}
+function editTurma(id){openTurmaModal(id);}
+function buildColorPicker(){
+  $('turmaColorPicker').innerHTML=TURMA_COLORS.map(c=>`
+    <div onclick="selectTurmaColor('${c}')" style="width:28px;height:28px;border-radius:50%;background:${c};cursor:pointer;border:2px solid ${c===turmaSelectedColor?'#fff':'transparent'};transition:.15s"></div>`).join('');
+}
+function selectTurmaColor(c){turmaSelectedColor=c;buildColorPicker();}
+function buildDaysPicker(){
+  $('turmaDaysPicker').innerHTML=DAY_NAMES.map((d,i)=>`
+    <div onclick="toggleTurmaDay(${i})" style="padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid ${turmaSelectedDays.includes(i)?'var(--accent)':'var(--border)'};background:${turmaSelectedDays.includes(i)?'rgba(232,192,74,.15)':'var(--surface2)'};color:${turmaSelectedDays.includes(i)?'var(--accent)':'var(--muted)'}">${d}</div>`).join('');
+}
+function toggleTurmaDay(i){
+  if(turmaSelectedDays.includes(i))turmaSelectedDays=turmaSelectedDays.filter(x=>x!==i);
+  else turmaSelectedDays.push(i);
+  buildDaysPicker();
+}
+function saveTurma(){
+  const name=$('turmaNome').value.trim();if(!name){toast('⚠️ Nome obrigatório');return;}
+  const data={id:$('turmaModal')._editId||nextId(S.turmas),name,horario:$('turmaHorario').value,days:turmaSelectedDays,color:turmaSelectedColor};
+  if($('turmaModal')._editId){const idx=S.turmas.findIndex(t=>t.id===$('turmaModal')._editId);S.turmas[idx]=data;}
+  else S.turmas.push(data);
+  save();closeModal('turmaModal');renderTurmas();toast('✅ Turma salva!');
+}
+function deleteTurma(id){
+  if(!confirm('Excluir esta turma?'))return;
+  S.turmas=S.turmas.filter(t=>t.id!==id);
+  S.students.forEach(s=>{if(s.turmaId===id)s.turmaId=null;});
+  save();renderTurmas();toast('🗑️ Turma removida');
+}
+
+// USERS
+function renderUsers(){
+  $('usersList').innerHTML=S.users.map(u=>`
+    <div class="user-item">
+      <div class="user-avatar">${initials(u.name)}</div>
+      <div class="user-info">
+        <div class="user-name">${u.name}</div>
+        <div class="user-role">${u.login} · ${u.role==='admin'?'Admin':u.role==='teacher'?'Professor':'Visualizador'}</div>
+      </div>
+      <div style="display:flex;gap:4px">
+        <div class="btn-icon-sm" onclick="editUser(${u.id})">✏️</div>
+        ${S.users.length>1?`<div class="btn-icon-sm" onclick="deleteUser(${u.id})">🗑</div>`:''}
+      </div>
+    </div>`).join('');
+}
+function openUserModal(id){
+  $('userModal')._editId=id||null;
+  $('userModalTitle').textContent=id?'EDITAR USUÁRIO':'NOVO USUÁRIO';
+  if(id){const u=S.users.find(x=>x.id===id);if(!u)return;$('uName').value=u.name;$('uLogin').value=u.login;$('uPass').value='';$('uRole').value=u.role;}
+  else{['uName','uLogin','uPass'].forEach(f=>$(f).value='');$('uRole').value='teacher';}
+  openModal('userModal');
+}
+function editUser(id){openUserModal(id);}
+function saveUser(){
+  const name=$('uName').value.trim(),login=$('uLogin').value.trim(),pass=$('uPass').value;
+  if(!name||!login){toast('⚠️ Nome e usuário obrigatórios');return;}
+  const editId=$('userModal')._editId;
+  if(!editId&&!pass){toast('⚠️ Senha obrigatória');return;}
+  // check duplicate login
+  if(S.users.find(u=>u.login===login&&u.id!==editId)){toast('⚠️ Usuário já existe');return;}
+  const existing=editId?S.users.find(u=>u.id===editId):null;
+  const data={id:editId||nextId(S.users),name,login,pass:pass||existing.pass,role:$('uRole').value};
+  if(editId){const idx=S.users.findIndex(u=>u.id===editId);S.users[idx]=data;}
+  else S.users.push(data);
+  save();closeModal('userModal');renderUsers();toast('✅ Usuário salvo!');
+}
+function deleteUser(id){
+  if(S.users.length<=1){toast('⚠️ Precisa ter ao menos 1 usuário');return;}
+  if(!confirm('Excluir usuário?'))return;
+  S.users=S.users.filter(u=>u.id!==id);
+  save();renderUsers();toast('🗑️ Usuário removido');
+}
+
+// ===== WHATSAPP =====
+function openWhatsApp(phone,msg){
+  const num=(phone||'').replace(/\D/g,'');
+  if(!num){toast('⚠️ Telefone não cadastrado');return;}
+  const prefix=num.length<=11?'55':'';
+  window.open(`https://wa.me/${prefix}${num}${msg?'?text='+encodeURIComponent(msg):''}`, '_blank');
+}
+
+// ===== RENDER ALL =====
+function renderAll(){
+  applyLogo();
+  renderDashboard();
+  renderCrmBadge();
+  updateEventsBadge();
+}
+
+// ===== INIT =====
+load();
+if(!S.students||!S.students.length){sampleData();save();}
+if(!S.events)S.events=[];
+if(!S.plans||!S.plans.length)S.plans=[{id:1,name:'Adulto',value:150,desc:'2x/semana'},{id:2,name:'Criança',value:100,desc:'2x/semana'},{id:3,name:'Família',value:220,desc:'até 3 membros'},{id:4,name:'1x semana',value:90,desc:''}];
+if(!S.turmas||!S.turmas.length)S.turmas=[{id:1,name:'Mista Noturno',horario:'20:30',days:[2,5],color:'#e8c04a'}];
+if(!S.acad)S.acad={name:'DOJO MANAGER',sub:'Sistema de Gestão de Karatê'};
+applyLogo();
+</script>
+</body>
+</html>
